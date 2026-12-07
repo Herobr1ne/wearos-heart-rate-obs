@@ -10,7 +10,7 @@ Receives the heart rate from the watch app and provides it to OBS:
   * http://localhost:8765/   -> OBS "Browser" source (ready-made overlay)
   * http://localhost:8765/hr -> JSON for your own tools
 
-Python standard library only, nothing to install. Console output is German.
+Python standard library only, nothing to install.
 """
 import argparse
 import json
@@ -66,8 +66,8 @@ def handle(raw: bytes, src: str, transport: str) -> None:
         new = (src, transport) not in _seen
         _seen.add((src, transport))
     if new:
-        way = {"phone": "über Handy", "wifi": "WLAN direkt"}.get(msg.get("via"), "")
-        print(f"\n[{transport.lower()}] Uhr verbunden: {src} {('(' + way + ')') if way else ''}", flush=True)
+        way = {"phone": "via phone", "wifi": "via Wi-Fi"}.get(msg.get("via"), "")
+        print(f"\n[{transport.lower()}] watch connected: {src} {('(' + way + ')') if way else ''}", flush=True)
     print(f"\r♥ {bpm if bpm > 0 else '--':>3} bpm ({transport})   ", end="", flush=True)
     if _csv and bpm > 0:
         _csv.write(f"{time.strftime('%Y-%m-%dT%H:%M:%S')},{bpm},{transport}\n")
@@ -135,12 +135,12 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     global _csv
-    ap = argparse.ArgumentParser(description="Puls von der Uhr empfangen und für OBS bereitstellen")
+    ap = argparse.ArgumentParser(description="Receive the heart rate from the watch and provide it to OBS")
     ap.add_argument("--port", "--udp-port", dest="port", type=int, default=5555,
-                    help="Port, an den die Uhr sendet, UDP und TCP (Standard 5555)")
-    ap.add_argument("--http-port", type=int, default=8765, help="Port für Overlay/JSON (Standard 8765)")
-    ap.add_argument("--file", type=Path, default=HERE / "heartrate.txt", help="Textdatei für OBS")
-    ap.add_argument("--csv", type=Path, default=None, help="Optional: jeden Wert als CSV mitschreiben")
+                    help="port the watch sends to, UDP and TCP (default 5555)")
+    ap.add_argument("--http-port", type=int, default=8765, help="port for overlay/JSON (default 8765)")
+    ap.add_argument("--file", type=Path, default=HERE / "heartrate.txt", help="text file for OBS")
+    ap.add_argument("--csv", type=Path, default=None, help="optional: log every value to a CSV file")
     args = ap.parse_args()
 
     Handler.overlay = (HERE / "overlay.html").read_bytes()
@@ -152,15 +152,15 @@ def main() -> None:
     threading.Thread(target=tcp.serve_forever, daemon=True).start()
     threading.Thread(target=udp_loop, args=(args.port,), daemon=True).start()
     threading.Thread(target=file_loop, args=(args.file,), daemon=True).start()
-    print(f"[uhr] warte auf Port {args.port} (UDP für „WLAN direkt“, TCP für „über Handy“) …", flush=True)
+    print(f"[watch] listening on port {args.port} (UDP for Wi-Fi mode, TCP for phone mode) …", flush=True)
 
     httpd = ThreadingHTTPServer(("127.0.0.1", args.http_port), Handler)
-    print(f"[obs] Browser-Quelle: http://localhost:{args.http_port}/")
-    print(f"[obs] Textdatei:      {args.file}")
+    print(f"[obs] browser source: http://localhost:{args.http_port}/")
+    print(f"[obs] text file:      {args.file}")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
-        print("\nbeendet")
+        print("\nstopped")
 
 
 if __name__ == "__main__":

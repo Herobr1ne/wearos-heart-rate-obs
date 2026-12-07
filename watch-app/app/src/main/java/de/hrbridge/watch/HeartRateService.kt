@@ -71,13 +71,13 @@ class HeartRateService : Service(), SensorEventListener {
             listener?.invoke(state)
         }
 
-        /** Short label for the status line (UI text is German). */
+        /** Short label of the network for the status line. */
         fun label(caps: NetworkCapabilities?): String = when {
-            caps == null -> "Netz"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "WLAN"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_BLUETOOTH) -> "Bluetooth (Handy)"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobilfunk"
-            else -> "Netz"
+            caps == null -> "Network"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_BLUETOOTH) -> "Phone"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobile"
+            else -> "Network"
         }
     }
 
@@ -160,7 +160,7 @@ class HeartRateService : Service(), SensorEventListener {
 
         val sensor = sensorManager.getDefaultSensor(Sensor.TYPE_HEART_RATE)
         if (sensor == null) {
-            update { it.copy(error = "Kein Pulssensor gefunden") }
+            update { it.copy(error = "No heart rate sensor found") }
         } else {
             sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)
         }
@@ -229,7 +229,7 @@ class HeartRateService : Service(), SensorEventListener {
         val n = network ?: return
         val host = Prefs.host(this)
         if (host.isBlank()) {
-            update { it.copy(error = "Keine PC-IP eingetragen") }
+            update { it.copy(error = "No PC IP set") }
             return
         }
         val port = Prefs.port(this)
@@ -296,17 +296,17 @@ class HeartRateService : Service(), SensorEventListener {
     private fun buildNotification(): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Pulsmessung", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CHANNEL, "Heart rate", NotificationManager.IMPORTANCE_LOW)
         )
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val way = if (via == "wifi") "WLAN" else "Handy"
+        val way = if (via == "wifi") "Wi-Fi" else "phone"
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_heart)
             .setContentTitle("HR Bridge")
-            .setContentText("Sendet Puls an ${Prefs.target(this)} ($way)")
+            .setContentText("Sending heart rate to ${Prefs.target(this)} via $way")
             .setContentIntent(open)
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_WORKOUT)

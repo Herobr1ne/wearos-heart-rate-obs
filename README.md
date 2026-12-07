@@ -29,15 +29,13 @@ You choose the transport on the watch. **"Phone" mode saves a lot of battery**, 
 - [Project structure](#project-structure)
 - [License](#license)
 
-> **Note:** the user interface of the watch app and the PC app is currently in German. This README gives the English meaning next to every label you need.
-
 ## Features
 
 **Watch app (Wear OS)**
 - Reads the watch's heart rate sensor and sends the current value to the PC once per second
 - **Two transports, switchable:**
-  - **Wi-Fi** (*WLAN direkt*): the watch requests Wi-Fi and sends UDP straight to the PC. Works without a phone.
-  - **Phone** (*über Handy*): watch Wi-Fi off, data goes over TCP through the Bluetooth connection to the phone. Saves battery; the phone has to be nearby and in your home network.
+  - **Wi-Fi**: the watch requests Wi-Fi and sends UDP straight to the PC. Works without a phone.
+  - **Phone**: watch Wi-Fi off, data goes over TCP through the Bluetooth connection to the phone. Saves battery; the phone has to be nearby and in your home network.
 - Keeps running as a foreground service with the display off or the app closed
 - Target IP and port can be set on the watch (or over adb)
 
@@ -127,7 +125,7 @@ adb install -r HR_Bridge-watch.apk
 
 ### 6. Enter the PC's address
 
-The app has **no default target**. Enter your PC's IP once (the PC app shows it under *Auf der Uhr* = "on the watch"):
+The app has **no default target**. Enter your PC's IP once (the PC app shows it under **Enter on watch**):
 
 - **On the watch:** open the app → scroll down → field **"PC (IP:Port)"**, e.g. `192.168.1.10:5555` (only editable while stopped). The port is optional and defaults to 5555.
 - **Or over adb:**
@@ -137,14 +135,14 @@ The app has **no default target**. Enter your PC's IP once (the PC app shows it 
 
 ### 7. Choose the transport: Wi-Fi or phone
 
-At the bottom of the app: button **"Weg: WLAN direkt"** (Wi-Fi) / **"Weg: über Handy"** (phone). It can only be switched while stopped.
+At the bottom of the app: button **"Via: Wi-Fi"** / **"Via: Phone"**. It can only be switched while stopped.
 
-| | Wi-Fi (*WLAN direkt*) | Phone (*über Handy*, recommended) |
+| | Wi-Fi | Phone (recommended) |
 |---|---|---|
 | Watch battery | Wi-Fi stays on, ~25 mAh/h extra | Wi-Fi off, uses the Bluetooth link |
 | Needs | Watch in your home Wi-Fi | Phone connected via Bluetooth **and** in your home Wi-Fi |
 | Protocol | UDP | TCP |
-| Status line on the watch | `WLAN · UDP · 123` | `Bluetooth (Handy) · TCP · 123` |
+| Status line on the watch | `Wi-Fi · UDP · 123` | `Phone · TCP · 123` |
 
 For phone mode **turn the watch's Wi-Fi off** (Settings → Connections → Wi-Fi), otherwise Wear OS still prefers Wi-Fi. The PC then sees the data coming from the **phone's** IP.
 
@@ -156,7 +154,7 @@ Tap **Start** in the app and allow:
 - **Heart rate / body sensors** (required)
 - **Notifications** (for the ongoing notification while measuring)
 
-The watch now shows your BPM and below it the network, protocol and number of values sent, e.g. `Bluetooth (Handy) · TCP · 42`. While measuring, an ongoing notification "Sendet Puls an …" ("sending heart rate to …") is shown.
+The watch now shows your BPM and below it the network, protocol and number of values sent, e.g. `Phone · TCP · 42`. While measuring, an ongoing notification "Sending heart rate to …" is shown.
 
 ### 9. Disable battery optimization (recommended)
 
@@ -177,7 +175,7 @@ You can turn **wireless debugging** off again afterwards (saves battery). The ap
 ### Everyday use
 
 - Tap **Start** → measures and sends, also with the display off
-- Tap **Stopp** → ends measurement, connection and wake lock
+- Tap **Stop** → ends measurement, connection and wake lock
 - After rebooting the watch, tap **Start** once
 
 > **Battery:** while measuring, the heart rate sensor and CPU stay active, in Wi-Fi mode the Wi-Fi radio too. Fine for streams of a few hours, not meant for all-day use. Phone mode lasts considerably longer.
@@ -229,12 +227,12 @@ Tip: put it in `~/Applications/` so desktop environments like KDE can add it to 
 
 | Label | Meaning |
 |---|---|
-| **Empfangs-IP** (listen IP) | IP the PC listens on. `0.0.0.0` = all networks (default). The list shows all IPv4 addresses of the PC; you can type your own. ↻ refreshes the list. |
+| **Listen IP** | IP the PC listens on. `0.0.0.0` = all networks (default). The list shows all IPv4 addresses of the PC; you can type your own. ↻ refreshes the list. |
 | **Port** | Must match the port on the watch (default 5555). Used for UDP and TCP. |
-| **Übernehmen** (apply) | Applies IP/port immediately and saves them |
-| **Auf der Uhr** (on the watch) | Enter this address in the watch app |
-| **OBS-Browser** | Overlay server on/off, URL for OBS |
-| **OBS-Textdatei** (text file) | Path of the text file for OBS |
+| **Apply** | Applies IP/port immediately and saves them |
+| **Enter on watch** | Enter this address in the watch app |
+| **OBS browser** | Overlay server on/off, URL for OBS |
+| **OBS text file** | Path of the text file for OBS |
 
 Settings file: `~/.config/hr-bridge/config.json` (Windows: `%APPDATA%\hr-bridge\config.json`)
 
@@ -326,14 +324,14 @@ powershell -ExecutionPolicy Bypass -File desktop\build-windows.ps1
 
 | Problem | Solution |
 |---|---|
-| Watch: "Erst die IP des PCs eintragen" | No target set yet. Enter the PC's IP (step 6). |
-| Watch: "Warte auf WLAN …" (waiting for Wi-Fi) | Wi-Fi mode, but the watch is not on Wi-Fi. Check Settings → Connections → Wi-Fi, or switch to phone mode. |
-| Watch: "…: verbinde TCP …" (connecting) or "Fehler: TCP: …" | Phone mode: allow TCP 5555 in the **firewall**. Is the phone in your home Wi-Fi? Is the PC's IP correct on the watch? |
-| Phone mode, but the watch still shows `WLAN · …` | The watch's Wi-Fi is still on and Wear OS uses it as the default network. Turn Wi-Fi off on the watch. |
-| Watch shows `… · 123` (counting up), PC shows "Warte auf die Uhr" (waiting for the watch) | **Firewall** (see above), wrong IP on the watch, or watch/phone in another network / guest Wi-Fi. Test: `sudo tcpdump -ni any port 5555` |
-| PC: "Port … konnte nicht geöffnet werden" (could not open port) | Is the app/CLI already running? Pick another port (and change it on the watch). |
+| Watch: "Enter your PC's IP first" | No target set yet. Enter the PC's IP (step 6). |
+| Watch: "Waiting for Wi-Fi …" | Wi-Fi mode, but the watch is not on Wi-Fi. Check Settings → Connections → Wi-Fi, or switch to phone mode. |
+| Watch: "…: connecting …" or "Error: TCP: …" | Phone mode: allow TCP 5555 in the **firewall**. Is the phone in your home Wi-Fi? Is the PC's IP correct on the watch? |
+| Phone mode, but the watch still shows `Wi-Fi · …` | The watch's Wi-Fi is still on and Wear OS uses it as the default network. Turn Wi-Fi off on the watch. |
+| Watch shows `… · 123` (counting up), PC shows "Waiting for the watch" | **Firewall** (see above), wrong IP on the watch, or watch/phone in another network / guest Wi-Fi. Test: `sudo tcpdump -ni any port 5555` |
+| PC: "Could not open port …" | Is the app/CLI already running? Pick another port (and change it on the watch). |
 | PC: OBS browser "Address already in use" | Port 8765 is taken, usually by a second instance. |
-| "Kein Hautkontakt" (no skin contact) | Wear the watch tighter, clean the sensor. The first seconds after starting are normal. |
+| "no skin contact" | Wear the watch tighter, clean the sensor. The first seconds after starting are normal. |
 | Measurement stops after a long time | Disable battery optimization (step 9). |
 | `adb pair`: `protocol fault` | Reopen the pairing dialog, new port, try again. |
 | `adb devices` shows `offline` | `adb disconnect`, pair the watch again. |

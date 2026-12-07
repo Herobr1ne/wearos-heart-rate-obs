@@ -4,7 +4,6 @@ HR Bridge – desktop app.
 
 Receives the heart rate from the watch app (UDP and TCP on the same port),
 shows it in a small window and provides it to OBS (browser source + text file).
-The UI strings are German.
 """
 import json
 import math
@@ -296,14 +295,14 @@ class MainWindow(QMainWindow):
         # --- Settings
         self.ip_box = QComboBox()
         self.ip_box.setEditable(True)
-        self.ip_box.setToolTip("Auf welcher IP der PC auf die Uhr hört.\n0.0.0.0 = alle Netzwerke")
+        self.ip_box.setToolTip("IP the PC listens on for the watch.\n0.0.0.0 = all networks")
         self.port_box = QSpinBox()
         self.port_box.setRange(1, 65535)
         self.port_box.setValue(int(self.cfg["udp_port"]))
-        apply_btn = QPushButton("Übernehmen")
+        apply_btn = QPushButton("Apply")
         apply_btn.clicked.connect(self.apply_settings)
         refresh_btn = QPushButton("↻")
-        refresh_btn.setToolTip("Netzwerk-IPs neu einlesen")
+        refresh_btn.setToolTip("Refresh network IPs")
         refresh_btn.setFixedWidth(32)
         refresh_btn.clicked.connect(self._fill_ips)
         self._fill_ips()
@@ -328,17 +327,17 @@ class MainWindow(QMainWindow):
         txt_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
         txt_label.setWordWrap(True)
 
-        self.ontop_cb = QCheckBox("Immer im Vordergrund")
+        self.ontop_cb = QCheckBox("Always on top")
         self.ontop_cb.setChecked(bool(self.cfg["on_top"]))
         self.ontop_cb.toggled.connect(self._toggle_on_top)
 
         form = QFormLayout()
-        form.addRow("Empfangs-IP:", ip_row)
+        form.addRow("Listen IP:", ip_row)
         form.addRow("Port (UDP+TCP):", self.port_box)
         form.addRow("", apply_btn)
-        form.addRow("Auf der Uhr:", self.watch_hint)
-        form.addRow("OBS-Browser:", ov_row)
-        form.addRow("OBS-Textdatei:", txt_label)
+        form.addRow("Enter on watch:", self.watch_hint)
+        form.addRow("OBS browser:", ov_row)
+        form.addRow("OBS text file:", txt_label)
         form.addRow("", self.ontop_cb)
 
         line = QFrame()
@@ -380,9 +379,9 @@ class MainWindow(QMainWindow):
             return None
         tray = QSystemTrayIcon(app_icon(), self)
         menu = QMenu(self)
-        menu.addAction("Fenster anzeigen", self._show_window)
+        menu.addAction("Show window", self._show_window)
         menu.addSeparator()
-        menu.addAction("Beenden", QApplication.quit)
+        menu.addAction("Quit", QApplication.quit)
         tray.setContextMenu(menu)
         tray.activated.connect(self._tray_clicked)
         tray.setToolTip(APP_NAME)
@@ -420,7 +419,7 @@ class MainWindow(QMainWindow):
         port = self.port_box.value()
         addr = QHostAddress(ip)
         if addr.isNull():
-            QMessageBox.warning(self, APP_NAME, f"„{ip}“ ist keine gültige IP-Adresse.")
+            QMessageBox.warning(self, APP_NAME, f"\"{ip}\" is not a valid IP address.")
             return
         self.udp.close()
         self.tcp.close()
@@ -431,7 +430,7 @@ class MainWindow(QMainWindow):
             print(f"TCP {ip}:{port}: {self.tcp.errorString()}", file=sys.stderr)
         ok = self.udp.bind(addr, port, QUdpSocket.ShareAddress | QUdpSocket.ReuseAddressHint)
         if not ok:
-            msg = f"Port {port} auf {ip} konnte nicht geöffnet werden:\n{self.udp.errorString()}"
+            msg = f"Could not open port {port} on {ip}:\n{self.udp.errorString()}"
             if initial:
                 self.status.setText(msg)
             else:
@@ -441,7 +440,7 @@ class MainWindow(QMainWindow):
             self.bind_error = None
             self.cfg.update(listen_ip=ip, udp_port=port)
             save_config(self.cfg)
-        shown_ip = ip if ip != "0.0.0.0" else (primary_ip() or "IP-des-PCs")
+        shown_ip = ip if ip != "0.0.0.0" else (primary_ip() or "your-PC-IP")
         self.watch_hint.setText(f"<b>{shown_ip}:{port}</b>")
         self._refresh()
 
@@ -451,10 +450,10 @@ class MainWindow(QMainWindow):
         port = int(self.cfg["http_port"])
         if on:
             err = self.overlay.start(port)
-            self.overlay_label.setText(f"Fehler: {err}" if err else f"http://localhost:{port}/")
+            self.overlay_label.setText(f"Error: {err}" if err else f"http://localhost:{port}/")
         else:
             self.overlay.stop()
-            self.overlay_label.setText("aus")
+            self.overlay_label.setText("off")
 
     def _toggle_on_top(self, on: bool):
         self.cfg["on_top"] = on
@@ -516,14 +515,14 @@ class MainWindow(QMainWindow):
         if self.bind_error:
             text = self.bind_error
         elif snap["age"] is None:
-            text = "Warte auf die Uhr … (auf der Uhr in HR Bridge auf Start tippen)"
+            text = "Waiting for the watch … (tap Start in HR Bridge on the watch)"
         elif live:
-            way = {"phone": "über Handy", "wifi": "WLAN direkt"}.get(snap["via"], "")
-            text = f"Verbunden mit {snap['source']} ({snap['transport']}{', ' + way if way else ''})"
+            way = {"phone": "via phone", "wifi": "via Wi-Fi"}.get(snap["via"], "")
+            text = f"Connected to {snap['source']} ({snap['transport']}{', ' + way if way else ''})"
         elif snap["age"] < STALE_AFTER:
-            text = f"Uhr {snap['source']} sendet, aber kein Hautkontakt"
+            text = f"Watch {snap['source']} is sending, but no skin contact"
         else:
-            text = f"Keine Daten seit {int(snap['age'])} s (zuletzt von {snap['source']})"
+            text = f"No data for {int(snap['age'])} s (last from {snap['source']})"
         self.status.setText(text)
 
         if live and time.time() - self._last_sample >= 1.0:
@@ -545,7 +544,7 @@ class MainWindow(QMainWindow):
         if self.tray and txt != self._tray_text:
             self._tray_text = txt
             self.tray.setIcon(tray_icon(snap["bpm"] if live else None))
-            self.tray.setToolTip(f"{APP_NAME}: {txt} bpm" if live else f"{APP_NAME}: keine Daten")
+            self.tray.setToolTip(f"{APP_NAME}: {txt} bpm" if live else f"{APP_NAME}: no data")
 
     def closeEvent(self, e):
         self.overlay.stop()

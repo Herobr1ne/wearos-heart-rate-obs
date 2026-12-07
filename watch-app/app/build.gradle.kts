@@ -10,8 +10,8 @@ android {
         applicationId = "de.hrbridge.watch"
         minSdk = 30          // Wear OS 3 (Galaxy Watch 4 and newer)
         targetSdk = 35       // on Wear OS 6, BODY_SENSORS is mapped to health.READ_HEART_RATE automatically
-        versionCode = 4
-        versionName = "1.3.1"
+        versionCode = 5
+        versionName = "1.4.0"
 
         // Default target PC; empty means "enter it in the app" (see gradle.properties)
         val host = (project.findProperty("pcHost") ?: "").toString().trim()

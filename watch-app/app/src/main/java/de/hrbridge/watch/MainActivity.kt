@@ -21,7 +21,6 @@ import android.widget.TextView
 /**
  * Single screen: current BPM, status line, Start/Stop, target PC and transport.
  * The layout is built in code to keep the app free of extra dependencies.
- * UI strings are German for now.
  */
 class MainActivity : Activity() {
 
@@ -54,7 +53,7 @@ class MainActivity : Activity() {
     }
 
     private fun viaText() =
-        if (Prefs.via(this) == "wifi") "Weg: WLAN direkt" else "Weg: über Handy"
+        if (Prefs.via(this) == "wifi") "Via: Wi-Fi" else "Via: Phone"
 
     override fun onResume() {
         super.onResume()
@@ -70,14 +69,14 @@ class MainActivity : Activity() {
     private fun render(s: HeartRateService.State) {
         bpmView.text = if (s.running && s.bpm > 0) s.bpm.toString() else "--"
         statusView.text = when {
-            !s.running -> "Gestoppt"
-            s.error != null -> "Fehler: ${s.error}"
-            !s.online -> if (Prefs.via(this) == "wifi") "Warte auf WLAN …" else "Warte auf Netz …"
-            Prefs.via(this) == "phone" && !s.tcp -> "${s.net}: verbinde TCP …"
-            s.bpm <= 0 -> "${s.net}: kein Hautkontakt"
+            !s.running -> "Stopped"
+            s.error != null -> "Error: ${s.error}"
+            !s.online -> if (Prefs.via(this) == "wifi") "Waiting for Wi-Fi …" else "Waiting for network …"
+            Prefs.via(this) == "phone" && !s.tcp -> "${s.net}: connecting …"
+            s.bpm <= 0 -> "${s.net}: no skin contact"
             else -> "${s.net} · ${if (Prefs.via(this) == "phone") "TCP" else "UDP"} · ${s.sent}"
         }
-        toggle.text = if (s.running) "Stopp" else "Start"
+        toggle.text = if (s.running) "Stop" else "Start"
         targetEdit.isEnabled = !s.running
         viaButton.isEnabled = !s.running
     }
@@ -89,12 +88,12 @@ class MainActivity : Activity() {
         }
         val entered = targetEdit.text.toString().trim()
         if (entered.isEmpty()) {
-            statusView.text = "Erst die IP des PCs eintragen"
+            statusView.text = "Enter your PC's IP first"
             targetEdit.requestFocus()
             return
         }
         if (!Prefs.setTarget(this, entered)) {
-            statusView.text = "Ungültiges Ziel (IP:Port)"
+            statusView.text = "Invalid address (IP:Port)"
             return
         }
         val missing = requiredPermissions().filter {
@@ -113,7 +112,7 @@ class MainActivity : Activity() {
         if (checkSelfPermission(Manifest.permission.BODY_SENSORS) == PackageManager.PERMISSION_GRANTED) {
             startMeasuring()
         } else {
-            statusView.text = "Ohne Sensor-Berechtigung geht es nicht"
+            statusView.text = "Heart rate permission required"
         }
     }
 

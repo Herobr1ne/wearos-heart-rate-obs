@@ -28,6 +28,8 @@ Den Weg stellst du auf der Uhr um. **„Über Handy“ spart deutlich Akku**, we
 - [Projektstruktur](#projektstruktur)
 - [Lizenz](#lizenz)
 
+> **Hinweis:** Die Oberfläche der Apps ist auf Englisch. Die Bezeichnungen unten sind deshalb englisch, z. B. **„Via: Wi-Fi“** (= WLAN direkt) und **„Via: Phone“** (= über Handy).
+
 ## Funktionen
 
 **Uhr-App (Wear OS)**
@@ -47,7 +49,7 @@ Den Weg stellst du auf der Uhr um. **„Über Handy“ spart deutlich Akku**, we
 - Textdatei für OBS-Textquellen (`~/.local/share/hr-bridge/heartrate.txt`, Windows: `%APPDATA%\hr-bridge\heartrate.txt`)
 - JSON-Schnittstelle `http://localhost:8765/hr` für eigene Tools
 - **Symbol im Infobereich** (Tray) mit dem aktuellen Puls; Klick blendet das Fenster ein/aus, Rechtsklick → Beenden
-- „Immer im Vordergrund“, Einstellungen werden gespeichert
+- „Always on top“ (immer im Vordergrund), Einstellungen werden gespeichert
 - Kommandozeilen-Variante ohne Oberfläche (nur Python-Standardbibliothek)
 
 ## Voraussetzungen
@@ -124,7 +126,7 @@ adb install -r HR_Bridge-watch.apk
 
 ### 6. Ziel-PC eintragen
 
-Die App hat **kein voreingestelltes Ziel**. Die IP des PCs einmal eintragen (die PC-App zeigt sie unter **„Auf der Uhr:“** an):
+Die App hat **kein voreingestelltes Ziel**. Die IP des PCs einmal eintragen (die PC-App zeigt sie unter **„Enter on watch:“** an):
 
 - **Auf der Uhr:** App öffnen → nach unten scrollen → Feld **„PC (IP:Port)“**, z. B. `192.168.1.10:5555` (nur möglich, solange gestoppt). Der Port ist optional, Standard ist 5555.
 - **Oder per adb:**
@@ -134,14 +136,14 @@ Die App hat **kein voreingestelltes Ziel**. Die IP des PCs einmal eintragen (die
 
 ### 7. Weg wählen: WLAN direkt oder über Handy
 
-Ganz unten in der App: Knopf **„Weg: WLAN direkt“ / „Weg: über Handy“** (nur umschaltbar, solange gestoppt).
+Ganz unten in der App: Knopf **„Via: Wi-Fi“** (WLAN direkt) / **„Via: Phone“** (über Handy) (nur umschaltbar, solange gestoppt).
 
 | | WLAN direkt | Über Handy (empfohlen) |
 |---|---|---|
 | Akku der Uhr | WLAN bleibt an, ~25 mAh/h extra | WLAN aus, nutzt die Bluetooth-Verbindung |
 | Braucht | Uhr im Heim-WLAN | Handy per Bluetooth verbunden **und** im Heim-WLAN |
 | Protokoll | UDP | TCP |
-| Status auf der Uhr | `WLAN · UDP · 123` | `Bluetooth (Handy) · TCP · 123` |
+| Status auf der Uhr | `Wi-Fi · UDP · 123` | `Phone · TCP · 123` |
 
 Für „über Handy“ das **WLAN der Uhr ausschalten** (Einstellungen → Verbindungen → WLAN), sonst nimmt die Uhr trotzdem WLAN. Der PC sieht die Daten dann vom **Handy** kommen (dessen IP).
 
@@ -153,7 +155,7 @@ In der App auf **Start** tippen und erlauben:
 - **Herzfrequenz / Körpersensoren** (Pflicht)
 - **Benachrichtigungen** (für die Daueranzeige während der Messung)
 
-Die Uhr zeigt jetzt den Puls und darunter Weg, Protokoll und Anzahl gesendeter Werte, z. B. `Bluetooth (Handy) · TCP · 42`. Solange gemessen wird, steht eine feste Benachrichtigung „Sendet Puls an …“ auf der Uhr.
+Die Uhr zeigt jetzt den Puls und darunter Weg, Protokoll und Anzahl gesendeter Werte, z. B. `Phone · TCP · 42`. Solange gemessen wird, steht eine feste Benachrichtigung „Sending heart rate to …“ auf der Uhr.
 
 ### 9. Akku-Optimierung ausschalten (empfohlen)
 
@@ -174,7 +176,7 @@ Rückgängig: `adb shell dumpsys deviceidle whitelist -de.hrbridge.watch`
 ### Bedienung im Alltag
 
 - **Start** tippen → misst und sendet, auch bei ausgeschaltetem Display
-- **Stopp** tippen → beendet Messung, Verbindung und Wakelock
+- **Stop** tippen → beendet Messung, Verbindung und Wakelock
 - Nach einem Neustart der Uhr einmal **Start** tippen
 
 > **Akku:** Während der Messung bleiben Pulssensor und CPU aktiv, im Modus „WLAN direkt“ zusätzlich das WLAN. Für Streams von einigen Stunden kein Problem, für Dauerbetrieb über den ganzen Tag nicht gedacht. „Über Handy“ hält deutlich länger.
@@ -226,12 +228,12 @@ Tipp: in `~/Applications/` ablegen, dann können Desktops wie KDE es ins Startme
 
 | Feld | Bedeutung |
 |---|---|
-| **Empfangs-IP** | Auf welcher IP der PC lauscht. `0.0.0.0` = alle Netzwerke (Standard). Liste zeigt alle IPv4-Adressen des PCs, eigene Eingabe möglich. ↻ liest die Liste neu ein. |
+| **Listen IP** | Auf welcher IP der PC lauscht. `0.0.0.0` = alle Netzwerke (Standard). Liste zeigt alle IPv4-Adressen des PCs, eigene Eingabe möglich. ↻ liest die Liste neu ein. |
 | **Port** | Muss zum Port auf der Uhr passen (Standard 5555). Gilt für UDP und TCP. |
-| **Übernehmen** | Wendet IP/Port sofort an und speichert sie |
-| **Auf der Uhr** | Diese Adresse in der Uhr-App eintragen |
-| **OBS-Browser** | Overlay-Server an/aus, URL für OBS |
-| **OBS-Textdatei** | Pfad der Textdatei für OBS |
+| **Apply** | Wendet IP/Port sofort an und speichert sie |
+| **Enter on watch** | Diese Adresse in der Uhr-App eintragen |
+| **OBS browser** | Overlay-Server an/aus, URL für OBS |
+| **OBS text file** | Pfad der Textdatei für OBS |
 
 Einstellungen: `~/.config/hr-bridge/config.json` (Windows: `%APPDATA%\hr-bridge\config.json`)
 
@@ -323,14 +325,14 @@ powershell -ExecutionPolicy Bypass -File desktop\build-windows.ps1
 
 | Problem | Lösung |
 |---|---|
-| Uhr zeigt „Erst die IP des PCs eintragen“ | Noch kein Ziel gesetzt. IP des PCs eintragen (Schritt 6). |
-| Uhr zeigt „Warte auf WLAN …“ | Modus „WLAN direkt“, aber Uhr ist nicht im WLAN. Einstellungen → Verbindungen → WLAN prüfen, oder auf „über Handy“ umstellen. |
-| Uhr zeigt „…: verbinde TCP …“ bzw. „Fehler: TCP: …“ | Modus „über Handy“: TCP 5555 in der **Firewall** freigeben. Handy im Heim-WLAN? IP des PCs auf der Uhr richtig? |
-| Modus „über Handy“, Uhr zeigt trotzdem `WLAN · …` | WLAN der Uhr ist noch an, Wear OS nimmt dann WLAN als Standardnetz. Auf der Uhr WLAN ausschalten. |
-| Uhr zeigt `… · 123` (zählt hoch), PC zeigt „Warte auf die Uhr“ | **Firewall** (siehe oben), falsche IP auf der Uhr, oder Uhr/Handy in anderem Netz/Gast-WLAN. Test: `sudo tcpdump -ni any port 5555` |
-| PC: „Port … konnte nicht geöffnet werden“ | Läuft die App/CLI schon? Anderen Port wählen (auf der Uhr anpassen). |
-| PC: OBS-Browser „Fehler: Address already in use“ | Port 8765 ist belegt, meist durch eine zweite Instanz. |
-| „Kein Hautkontakt / misst …“ | Uhr enger tragen, Sensor sauber machen. Die ersten Sekunden nach Start sind normal. |
+| Uhr zeigt „Enter your PC's IP first“ | Noch kein Ziel gesetzt. IP des PCs eintragen (Schritt 6). |
+| Uhr zeigt „Waiting for Wi-Fi …“ | Modus „WLAN direkt“, aber Uhr ist nicht im WLAN. Einstellungen → Verbindungen → WLAN prüfen, oder auf „über Handy“ umstellen. |
+| Uhr zeigt „…: connecting …“ bzw. „Error: TCP: …“ | Modus „über Handy“: TCP 5555 in der **Firewall** freigeben. Handy im Heim-WLAN? IP des PCs auf der Uhr richtig? |
+| Modus „über Handy“, Uhr zeigt trotzdem `Wi-Fi · …` | WLAN der Uhr ist noch an, Wear OS nimmt dann WLAN als Standardnetz. Auf der Uhr WLAN ausschalten. |
+| Uhr zeigt `… · 123` (zählt hoch), PC zeigt „Waiting for the watch“ | **Firewall** (siehe oben), falsche IP auf der Uhr, oder Uhr/Handy in anderem Netz/Gast-WLAN. Test: `sudo tcpdump -ni any port 5555` |
+| PC: „Could not open port …“ | Läuft die App/CLI schon? Anderen Port wählen (auf der Uhr anpassen). |
+| PC: OBS browser „Error: Address already in use“ | Port 8765 ist belegt, meist durch eine zweite Instanz. |
+| „no skin contact“ | Uhr enger tragen, Sensor sauber machen. Die ersten Sekunden nach Start sind normal. |
 | Messung hört nach längerer Zeit auf | Akku-Optimierung ausschalten (Schritt 9). |
 | `adb pair`: `protocol fault` | Kopplungsfenster neu öffnen, neuer Port, nochmal. |
 | `adb devices` zeigt `offline` | `adb disconnect`, Uhr neu koppeln. |
