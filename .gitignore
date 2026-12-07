@@ -1,0 +1,19 @@
+# Android / Gradle
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+
+# Desktop-App
+desktop/build/
+desktop/dist/
+__pycache__/
+*.pyc
+heartrate.txt
+heartrate.txt.tmp
+
+# Windows-Build
+desktop/.venv-win/
+desktop/build-win/

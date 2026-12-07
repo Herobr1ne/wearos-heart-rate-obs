@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>HR Overlay</title>
+<style>
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  .hr {
+    display: inline-flex; align-items: center; gap: 14px;
+    padding: 10px 18px;
+    font: 800 64px/1 "Inter", "Noto Sans", system-ui, sans-serif;
+    color: #fff;
+    text-shadow: 0 2px 6px rgba(0,0,0,.6);
+    font-variant-numeric: tabular-nums;
+  }
+  .hr small { font-size: 24px; font-weight: 600; opacity: .8; margin-left: -6px; }
+  svg { width: 56px; height: 56px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+  .beat svg { animation: beat var(--period, 1s) ease-in-out infinite; }
+  .off { opacity: .45; }
+  .off svg path { fill: #888; }
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.18); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.1); }
+  }
+</style>
+</head>
+<body>
+<div class="hr off" id="hr">
+  <svg viewBox="0 0 24 24"><path fill="#e53950" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+  <span id="bpm">--</span><small>bpm</small>
+</div>
+<script>
+  const box = document.getElementById("hr");
+  const num = document.getElementById("bpm");
+  async function tick() {
+    try {
+      const r = await fetch("/hr", { cache: "no-store" });
+      const d = await r.json();
+      if (d.live) {
+        num.textContent = d.bpm;
+        box.classList.remove("off");
+        box.classList.add("beat");
+        box.style.setProperty("--period", (60 / d.bpm).toFixed(3) + "s");
+      } else {
+        num.textContent = "--";
+        box.classList.add("off");
+        box.classList.remove("beat");
+      }
+    } catch (e) {
+      num.textContent = "--";
+      box.classList.add("off");
+      box.classList.remove("beat");
+    }
+  }
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>

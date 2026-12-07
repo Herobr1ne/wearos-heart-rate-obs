@@ -1,0 +1,57 @@
+# Windows build of the desktop app on a Windows GitLab runner
+# (shell executor, runner tag "windows").
+#
+# Runs on changes to desktop/ on the default branch, on tags and manually.
+# Result: desktop/dist/HR_Bridge-windows-x64.exe as a job artifact.
+# On a tag v* the .exe is also uploaded to the generic package registry
+# (generic/hr-bridge/<version>) so a release can link to it.
+
+stages:
+  - build
+
+windows exe:
+  stage: build
+  tags: [windows]
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - desktop/**/*
+        - .gitlab-ci.yml
+  variables:
+    GIT_DEPTH: "1"
+  script:
+    - '& .\desktop\build-windows.ps1'
+    - |
+        if ($env:CI_COMMIT_TAG) {
+          # Stop: otherwise a failed upload is just a red line in the log
+          # while the job still passes.
+          $ErrorActionPreference = "Stop"
+          $version = $env:CI_COMMIT_TAG.TrimStart("v")
+          $file = "desktop\dist\HR_Bridge-windows-x64.exe"
+          $url = "$env:CI_API_V4_URL/projects/$env:CI_PROJECT_ID/packages/generic/hr-bridge/$version/HR_Bridge-windows-x64.exe"
+          $hdr = @{ "JOB-TOKEN" = $env:CI_JOB_TOKEN }
+          Invoke-RestMethod -UseBasicParsing -Method Put -InFile $file -Uri $url -Headers $hdr | Out-Null
+          # Verify: download it again and compare the size
+          $back = Join-Path $env:TEMP "hr-bridge-check.exe"
+          Invoke-WebRequest -UseBasicParsing -Uri $url -Headers $hdr -OutFile $back
+          if ((Get-Item $back).Length -ne (Get-Item $file).Length) { throw "upload incomplete" }
+          Remove-Item $back
+          Write-Host "uploaded and verified: $url"
+        }
+  after_script:
+    # Shell executor: the working directory stays on the machine.
+    # One block ending in "exit 0": otherwise after_script stops at the first
+    # command that finds nothing, and the folders below are never removed.
+    - |
+        Get-Process -Name HR_Bridge-windows-x64 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        foreach ($d in @("desktop\.venv-win", "desktop\build-win")) {
+          if (Test-Path $d) { Remove-Item -Recurse -Force $d -ErrorAction SilentlyContinue }
+        }
+        exit 0
+  artifacts:
+    name: "hr-bridge-windows-$CI_COMMIT_SHORT_SHA"
+    expire_in: 4 weeks
+    paths:
+      - desktop/dist/HR_Bridge-windows-x64.exe
